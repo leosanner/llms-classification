@@ -1,4 +1,4 @@
-# Classificacao Grafos
+# LangGraph Multiple LLMs Classification
 
 This project classifies scientific articles into Environmental Impact Assessment (EIA) stages using a LangGraph-based voting workflow across multiple LLMs. It loads articles from `src/data/eia_articles.csv`, runs three model nodes in parallel, and merges their responses into a single summary classification.
 
@@ -34,11 +34,13 @@ If your Markdown viewer does not render Mermaid, see the static diagram below:
 Each model node returns a `ModelResponse` and the merge step emits a `SummaryModels` output.
 
 Model response fields (`src/model/state.py`):
+
 - `relation`: boolean indicating whether the article is related to any EIA stage.
 - `related_areas`: list of EIA stages when `relation` is true, or `None` if not related.
 - `justify`: short explanation for the decision.
 
 Merged summary fields (`src/model/schemas.py`):
+
 - `relation`: majority vote across models.
 - `common_areas_founded`: list of the most common EIA stages across the models, or `None` when not related.
 - `justification`: concatenated model explanations when no relation is found, or empty when a relation is found.
@@ -48,10 +50,7 @@ Example summary output (shape only):
 ```json
 {
   "relation": true,
-  "common_areas_founded": [
-    "impact identification",
-    "impact prediction"
-  ],
+  "common_areas_founded": ["impact identification", "impact prediction"],
   "justification": ""
 }
 ```

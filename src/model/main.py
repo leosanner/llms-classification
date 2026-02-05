@@ -3,7 +3,7 @@ import pandas as pd
 from graph import build_graph
 from utils import format_series_to_article
 from rich import print
-from state import Article
+from schemas import Article
 from typing import Sequence
 from langgraph.graph.state import RunnableConfig
 from callbacks import Monitor
@@ -36,7 +36,7 @@ async def main() -> None:
     for article in articles:
         response = await graph.ainvoke(input={"article": article}, config=config)
 
-        print(response)
+        print(response["justification"])
         break
 
 

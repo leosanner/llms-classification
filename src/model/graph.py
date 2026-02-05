@@ -1,10 +1,10 @@
 from node import model_1, model_2, model_3, merge
 from langgraph.graph import StateGraph
-from state import State, ModelResponse, InputState
+from state import State, InputState
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.constants import START, END
 from langgraph.checkpoint.memory import InMemorySaver
-from schemas import SummaryModels
+from schemas import SummaryModels, ModelResponse
 
 
 def build_graph() -> CompiledStateGraph[State, None, InputState, SummaryModels]:
