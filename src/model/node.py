@@ -1,3 +1,5 @@
+from langgraph.graph.state import RunnableConfig
+from utils import save_article
 from llm import base_llm
 from state import State
 from schemas import (
@@ -9,8 +11,8 @@ from schemas import (
 )
 from typing import Literal, Sequence
 from consts import MODELS_CONFIG
-from langchain.messages import HumanMessage
-from prompt import build_user_structured_prompt
+from langchain.messages import HumanMessage, SystemMessage
+from prompt import build_user_structured_prompt, SYSTEM_PROMPT
 from collections import Counter
 from rich import print
 
@@ -43,18 +45,16 @@ def eval_model_responses(model_responses: Sequence[ModelOutput]) -> SummaryModel
             ]
         )
     )
-    print(f"{areas_with_relation=}")
     areas_with_relation = [
         term for term, frequency in areas_with_relation.items() if frequency > 0
     ]
     if areas_with_relation is None:
-        # save in a particular json/path
-        # call function here
 
         return SummaryModels(
             relation=False,
             common_areas_founded=[],
             justification="Each model founded a different related EIA stage",
+            fuzzy=True,
         )
 
     return SummaryModels(
@@ -101,8 +101,9 @@ async def call_model_base(state: State, model_name: MODEL_NAME) -> ModelOutput:
             config={"configurable": {"model": model, "model_provider": model_provider}}
         )
     )
-    response = await llm.ainvoke([build_user_structured_prompt(state["article"])])
-    print(response)
+    response = await llm.ainvoke(
+        [SystemMessage(SYSTEM_PROMPT), build_user_structured_prompt(state["article"])]
+    )
 
     if not isinstance(response, ModelResponse):
         raise ValueError
@@ -128,7 +129,7 @@ async def model_3(state: State) -> dict[str, ModelOutput]:
     return {"model3": response}
 
 
-def merge(state: State) -> SummaryModels:
+def merge(state: State) -> dict[str, SummaryModels]:
     model_1_response = state["model1"]
     model_2_response = state["model2"]
     model_3_response = state["model3"]
@@ -137,4 +138,13 @@ def merge(state: State) -> SummaryModels:
         model_responses=[model_1_response, model_2_response, model_3_response]
     )
 
-    return model_summary
+    return {"summary_models": model_summary}
+
+
+def process_model_summary(state: State, config: RunnableConfig) -> State:
+    thread_id = config.get("configurable", {}).get("thread_id", 1)
+
+    print(f"{thread_id=}")
+    save_article(state, id_=thread_id)
+
+    return state

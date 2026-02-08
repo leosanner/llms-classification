@@ -1,6 +1,19 @@
+from rich import print
+from pathlib import Path
+from pydantic import TypeAdapter
+from dataclasses import asdict
+import os
+import json
+from schemas import SummaryModels
 import pandas as pd
-from state import Article
+from state import Article, State
 import ast
+
+SRC = Path(__file__).parent.parent
+MODEL_OUTPUT = SRC / "model_output"
+FUZZY_FOLDER = MODEL_OUTPUT / "fuzzy"
+RELATED_FOLDER = MODEL_OUTPUT / "related"
+NOT_RELATED_FOLDER = MODEL_OUTPUT / "not_related"
 
 
 def isNaN(val) -> bool:
@@ -35,3 +48,49 @@ def format_series_to_article(series: pd.Series) -> Article:
         abstract=series_content["abstract"],
         keywords=series_content["keywords"],
     )
+
+
+def count_terms():
+    pass
+
+
+def save_content(
+    content_to_save: dict, id_: int, folder_path: Path = FUZZY_FOLDER
+) -> None:
+    os.makedirs(folder_path, exist_ok=True)
+
+    with open(folder_path / f"{id_}.json", "w", encoding="utf8") as file:
+        json.dump(content_to_save, file, ensure_ascii=False, indent=2)
+
+
+def turn_state_into_dict(state: State):
+    content_to_dump = {}
+    content_to_dump["article"] = asdict(state["article"])
+    content_to_dump["models"] = []
+    content_to_dump["summary_models"] = asdict(state["summary_models"])
+
+    for model in [state["model1"], state["model2"], state["model3"]]:
+        content_to_dump["models"].append(
+            {
+                "metadata": asdict(model.model_metadata),
+                "response": model.model_response.model_dump(),
+            }
+        )
+
+    return content_to_dump
+
+
+def save_article(state: State, id_: int) -> None:
+    fuzzy = state["summary_models"].fuzzy
+    relation = state["summary_models"].relation
+    state_into_dict = turn_state_into_dict(state=state)
+
+    match relation:
+        case True:
+            save_content(state_into_dict, id_, folder_path=RELATED_FOLDER)
+
+        case False:
+            if fuzzy:
+                save_content(state_into_dict, id_, folder_path=FUZZY_FOLDER)
+            else:
+                save_content(state_into_dict, id_, folder_path=NOT_RELATED_FOLDER)

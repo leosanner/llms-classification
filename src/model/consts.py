@@ -1,4 +1,25 @@
 from enum import Enum
+from pathlib import Path
+import json
+from dataclasses import dataclass
+
+DATA_PATH = Path(__file__).parent.parent / "data/eia_stages.json"
+
+
+@dataclass(kw_only=True, frozen=True)
+class EIAStageExplained:
+    stage: str
+    description: str
+
+
+def load_eia_stages() -> list[EIAStageExplained]:
+    with open(DATA_PATH, "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    return [
+        EIAStageExplained(stage=stage_name, description=stage_description)
+        for stage_name, stage_description in data.items()
+    ]
 
 
 class EIAStage(str, Enum):

@@ -17,6 +17,7 @@ class SummaryModels:
     common_areas_founded: Sequence[str] | None
     justification: str
     relation: bool
+    fuzzy: bool = False
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -50,3 +51,9 @@ class Article:
 class ModelOutput:
     model_response: ModelResponse
     model_metadata: ModelMetadata
+
+
+@dataclass(kw_only=True, frozen=True)
+class EIAStageExplained:
+    stage: str
+    description: str

@@ -1,4 +1,4 @@
-from schemas import ModelOutput
+from schemas import ModelOutput, SummaryModels
 from langchain.messages import SystemMessage
 from typing import TypedDict
 from schemas import Article
@@ -14,3 +14,4 @@ class State(TypedDict):
     model2: ModelOutput
     model3: ModelOutput
     system_prompt: SystemMessage
+    summary_models: SummaryModels
