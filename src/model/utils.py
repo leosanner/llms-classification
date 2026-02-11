@@ -1,19 +1,21 @@
-from rich import print
 from pathlib import Path
-from pydantic import TypeAdapter
 from dataclasses import asdict
 import os
 import json
-from schemas import SummaryModels
 import pandas as pd
 from state import Article, State
 import ast
 
 SRC = Path(__file__).parent.parent
-MODEL_OUTPUT = SRC / "model_output"
-FUZZY_FOLDER = MODEL_OUTPUT / "fuzzy"
-RELATED_FOLDER = MODEL_OUTPUT / "related"
-NOT_RELATED_FOLDER = MODEL_OUTPUT / "not_related"
+
+
+def load_paths(dir_name: str) -> list[Path]:
+    MODEL_OUTPUT = SRC / dir_name
+    FUZZY_FOLDER = MODEL_OUTPUT / "fuzzy"
+    RELATED_FOLDER = MODEL_OUTPUT / "related"
+    NOT_RELATED_FOLDER = MODEL_OUTPUT / "not_related"
+
+    return [MODEL_OUTPUT, FUZZY_FOLDER, RELATED_FOLDER, NOT_RELATED_FOLDER]
 
 
 def isNaN(val) -> bool:
@@ -54,9 +56,7 @@ def count_terms():
     pass
 
 
-def save_content(
-    content_to_save: dict, id_: int, folder_path: Path = FUZZY_FOLDER
-) -> None:
+def save_content(content_to_save: dict, id_: int, folder_path: Path) -> None:
     os.makedirs(folder_path, exist_ok=True)
 
     with open(folder_path / f"{id_}.json", "w", encoding="utf8") as file:
@@ -80,7 +80,9 @@ def turn_state_into_dict(state: State):
     return content_to_dump
 
 
-def save_article(state: State, id_: int) -> None:
+def save_article(state: State, id_: int, folder_name: str = "model_output") -> None:
+    _, FUZZY_FOLDER, RELATED_FOLDER, NOT_RELATED_FOLDER = load_paths(folder_name)
+
     fuzzy = state["summary_models"].fuzzy
     relation = state["summary_models"].relation
     state_into_dict = turn_state_into_dict(state=state)

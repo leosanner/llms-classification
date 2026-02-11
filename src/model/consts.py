@@ -51,7 +51,12 @@ MODELS_CONFIG = {
         "model_provider": "openai",
     },
     "gemini": {
-        "model": "gemini",
-        "model_provider": "google",
+        "model": "gemini-2.5-flash",
+        "model_provider": "google_genai",
     },
+    "llama3": {"model": "llama3.2:3b", "model_provider": "ollama"},
+    "mistral": {"model": "mistral:latest", "model_provider": "ollama"},
+    "phi4": {"model": "krith/phi-3.5-mini-instruct:IQ3_M", "model_provider": "ollama"},
+    "chatGPT": {"model": "gpt-5-nano", "model_provider": "openai"},
+    "claude": {"model": "claude-haiku-4-5", "model_provider": "anthropic"},
 }

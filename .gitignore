@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+src/model_output
+src/model_output_1
+models_budget.json
+fallback.json
+src/notebooks
+.env

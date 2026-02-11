@@ -49,9 +49,12 @@ async def process_article(
     idx: int,
     sem: Semaphore,
     graph: CompiledStateGraph,
+    folder_name: str = "model_output_2",
 ):
     async with sem:
-        config = RunnableConfig(configurable={"thread_id": idx})
+        config = RunnableConfig(
+            configurable={"thread_id": idx, "folder_name": folder_name}
+        )
         return await graph.ainvoke(input={"article": article}, config=config)
 
 
@@ -64,7 +67,7 @@ async def main() -> None:
         asyncio.create_task(
             process_article(article, idx, sem, graph=graph), name=f"graph-idx-{idx}"
         )
-        for idx, article in enumerate(articles[:2])
+        for idx, article in enumerate(articles)
     ]
 
     results = await asyncio.gather(*articles_tasks, return_exceptions=True)

@@ -11,12 +11,22 @@ from schemas import (
 )
 from typing import Literal, Sequence
 from consts import MODELS_CONFIG
-from langchain.messages import HumanMessage, SystemMessage
+from langchain.messages import SystemMessage
 from prompt import build_user_structured_prompt, SYSTEM_PROMPT
 from collections import Counter
 from rich import print
 
-MODEL_NAME = Literal["qwen3b", "qwen7b", "gpt20b", "gemini"]
+MODEL_NAME = Literal[
+    "qwen3b",
+    "qwen7b",
+    "gpt20b",
+    "gemini",
+    "llama3",
+    "mistral",
+    "phi4",
+    "claude",
+    "chatGPT",
+]
 
 
 def eval_model_responses(model_responses: Sequence[ModelOutput]) -> SummaryModels:
@@ -46,7 +56,7 @@ def eval_model_responses(model_responses: Sequence[ModelOutput]) -> SummaryModel
         )
     )
     areas_with_relation = [
-        term for term, frequency in areas_with_relation.items() if frequency > 0
+        term for term, frequency in areas_with_relation.items() if frequency > 1
     ]
     if areas_with_relation is None:
 
@@ -112,19 +122,19 @@ async def call_model_base(state: State, model_name: MODEL_NAME) -> ModelOutput:
 
 
 async def model_1(state: State) -> dict[str, ModelOutput]:
-    response = await call_model_base(state=state, model_name="qwen3b")
+    response = await call_model_base(state=state, model_name="chatGPT")
 
     return {"model1": response}
 
 
 async def model_2(state: State) -> dict[str, ModelOutput]:
-    response = await call_model_base(state=state, model_name="qwen7b")
+    response = await call_model_base(state=state, model_name="claude")
 
     return {"model2": response}
 
 
 async def model_3(state: State) -> dict[str, ModelOutput]:
-    response = await call_model_base(state=state, model_name="qwen3b")
+    response = await call_model_base(state=state, model_name="gemini")
 
     return {"model3": response}
 
@@ -142,9 +152,10 @@ def merge(state: State) -> dict[str, SummaryModels]:
 
 
 def process_model_summary(state: State, config: RunnableConfig) -> State:
-    thread_id = config.get("configurable", {}).get("thread_id", 1)
+    thread_id = config.get("configurable", {}).get("thread_id", "")
+    folder_name = config.get("configurable", {}).get("folder_name", "")
 
     print(f"{thread_id=}")
-    save_article(state, id_=thread_id)
+    save_article(state, id_=thread_id, folder_name=folder_name)
 
     return state
